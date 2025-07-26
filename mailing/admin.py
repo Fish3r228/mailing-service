@@ -15,3 +15,4 @@ class MessageAdmin(admin.ModelAdmin):
 class MailingAdmin(admin.ModelAdmin):
     list_display = ('id', 'status', 'start_time', 'end_time', 'owner')
     list_filter = ('status',)
+#

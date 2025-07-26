@@ -20,3 +20,4 @@ class MailingForm(forms.ModelForm):
             'end_time': forms.DateTimeInput(attrs={'type': 'datetime-local'}),
             'clients': forms.CheckboxSelectMultiple,
         }
+#

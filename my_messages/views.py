@@ -14,3 +14,4 @@ def index(request):
 
     messages = Message.objects.order_by('-created_at')
     return render(request, 'my_messages/index.html', {'form': form, 'messages': messages})
+#

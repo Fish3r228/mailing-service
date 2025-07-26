@@ -17,3 +17,4 @@ urlpatterns = [
     path('mailings/', MailingListView.as_view(), name='mailing_list'),
     path('mailings/create/', MailingCreateView.as_view(), name='mailing_create'),
 ]
+#
