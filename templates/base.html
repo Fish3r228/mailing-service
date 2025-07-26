@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8" />
+    <title>Mailing Service</title>
+</head>
+<body>
+    <nav>
+        <a href="{% url 'mailing:client_list' %}">Клиенты</a> |
+        <a href="{% url 'mailing:message_list' %}">Сообщения</a> |
+        <a href="{% url 'mailing:mailing_list' %}">Рассылки</a> |
+        {% if user.is_authenticated %}
+        Привет, {{ user.username }}! <a href="{% url 'logout' %}">Выйти</a>
+        {% else %}
+        <a href="{% url 'login' %}">Войти</a>
+        {% endif %}
+    </nav>
+    <hr />
+    {% block content %}{% endblock %}
+</body>
+</html>

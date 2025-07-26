@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+
+{% block title %}Сообщения{% endblock %}
+
+{% block content %}
+<h1>Список сообщений</h1>
+<a href="{% url 'messages:create' %}" class="btn btn-primary mb-3">Новое сообщение</a>
+
+{% if messages %}
+    <ul class="list-group">
+        {% for message in messages %}
+            <li class="list-group-item">
+                <strong>{{ message.sender }}</strong> ({{ message.email }}) — <em>{{ message.created_at }}</em>
+                <p>{{ message.content }}</p>
+            </li>
+        {% endfor %}
+    </ul>
+{% else %}
+    <p>Сообщений пока нет.</p>
+{% endif %}
+{% endblock %}

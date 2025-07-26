@@ -1,0 +1,12 @@
+{% extends 'base.html' %}
+{% block content %}
+<h1>Клиенты</h1>
+<a href="{% url 'mailing:client_create' %}">Добавить клиента</a>
+<ul>
+    {% for client in object_list %}
+    <li>{{ client.email }} — {{ client.full_name }}</li>
+    {% empty %}
+    <li>Клиенты отсутствуют</li>
+    {% endfor %}
+</ul>
+{% endblock %}

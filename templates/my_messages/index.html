@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Messages</title>
+</head>
+<body>
+    <h1>Send a Message</h1>
+    <form method="post">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit">Send</button>
+    </form>
+
+    <hr>
+
+    <h2>Messages</h2>
+    {% for message in messages %}
+        <div>
+            <p><strong>{{ message.sender }}</strong> ({{ message.email }})</p>
+            <p>{{ message.body }}</p>
+            <p><em>{{ message.created_at }}</em></p>
+            <hr>
+        </div>
+    {% empty %}
+        <p>No messages yet.</p>
+    {% endfor %}
+</body>
+</html>

@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+
+{% block title %}Новое сообщение{% endblock %}
+
+{% block content %}
+<h1>Новое сообщение</h1>
+
+<form method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button type="submit" class="btn btn-success">Отправить</button>
+    <a href="{% url 'messages:list' %}" class="btn btn-secondary">Отмена</a>
+</form>
+{% endblock %}
