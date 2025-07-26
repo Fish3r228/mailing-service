@@ -40,7 +40,9 @@ python manage.py runserver
 - Python 3.10+
 - Django 4.2+
 - PostgreSQL
-- SMTP для отправки писем
+- SMTP для отправки писем.
+
+
 
 
 

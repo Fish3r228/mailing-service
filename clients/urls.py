@@ -6,3 +6,4 @@ app_name = 'clients'
 urlpatterns = [
     path('', views.ClientListView.as_view(), name='client_list'),
 ]
+#
