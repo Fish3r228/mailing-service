@@ -1,39 +1,34 @@
 from django.db import models
-from django.conf import settings
+from django.contrib.auth import get_user_model
+from clients.models import Customer
+from my_messages.models import Message
 
-class Client(models.Model):
-    email = models.EmailField(unique=True)
-    full_name = models.CharField(max_length=255)
-    comment = models.TextField(blank=True)
-    owner = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='clients')
-
-    def __str__(self):
-        return self.email
-
-
-class Message(models.Model):
-    subject = models.CharField(max_length=255)
-    body = models.TextField()
-    owner = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='my_messages')
-
-    def __str__(self):
-        return self.subject
-
+User = get_user_model()
 
 class Mailing(models.Model):
     STATUS_CHOICES = [
         ('created', 'Создана'),
-        ('started', 'Запущена'),
-        ('finished', 'Завершена'),
+        ('running', 'В процессе'),
+        ('completed', 'Завершена'),
     ]
 
-    start_time = models.DateTimeField()
-    end_time = models.DateTimeField()
-    status = models.CharField(max_length=10, choices=STATUS_CHOICES, default='created')
-    message = models.ForeignKey(Message, on_delete=models.CASCADE, related_name='mailings')
-    clients = models.ManyToManyField(Client, related_name='mailings')
-    owner = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='mailings')
+    owner = models.ForeignKey(User, on_delete=models.CASCADE)
+    name = models.CharField(max_length=100)
+    message = models.ForeignKey(Message, on_delete=models.CASCADE)
+    recipients = models.ManyToManyField(Customer)
+    status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='created')
+    created_at = models.DateTimeField(auto_now_add=True)
 
     def __str__(self):
-        return f"Рассылка #{self.pk} ({self.status})"
-#
+        return self.name
+
+
+class SendingAttempt(models.Model):
+    mailing = models.ForeignKey(Mailing, on_delete=models.CASCADE)
+    recipient = models.ForeignKey(Customer, on_delete=models.CASCADE)
+    timestamp = models.DateTimeField(auto_now_add=True)
+    status = models.CharField(max_length=20)  # success / fail
+    server_response = models.TextField(blank=True)
+
+    def __str__(self):
+        return f"{self.mailing.name} -> {self.recipient.email} at {self.timestamp}"

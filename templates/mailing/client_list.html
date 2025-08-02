@@ -1,12 +1,35 @@
-{% extends 'base.html' %}
+{% extends "base.html" %}  <!-- если у тебя есть базовый шаблон -->
+
 {% block content %}
-<h1>Клиенты</h1>
-<a href="{% url 'mailing:client_create' %}">Добавить клиента</a>
-<ul>
-    {% for client in object_list %}
-    <li>{{ client.email }} — {{ client.full_name }}</li>
+<h1>Попытки отправки</h1>
+
+<table border="1" cellpadding="5" cellspacing="0">
+    <thead>
+        <tr>
+            <th>Дата и время</th>
+            <th>Статус</th>
+            <th>Рассылка</th>
+            <th>Получатель</th>
+        </tr>
+    </thead>
+    <tbody>
+    {% for attempt in object_list %}
+        <tr>
+            <td>{{ attempt.timestamp|date:"d.m.Y H:i:s" }}</td>
+            <td>{{ attempt.status }}</td>
+            <td>
+              <a href="{% url 'mailing:mailing_detail' attempt.mailing.pk %}">
+                {{ attempt.mailing.name }}
+              </a>
+            </td>
+            <td>{{ attempt.recipient.email }}</td>
+        </tr>
     {% empty %}
-    <li>Клиенты отсутствуют</li>
+        <tr>
+            <td colspan="4">Попыток не найдено.</td>
+        </tr>
     {% endfor %}
-</ul>
-#
+    </tbody>
+</table>
+
+{% endblock %}

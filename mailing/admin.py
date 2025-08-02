@@ -1,18 +1,19 @@
 from django.contrib import admin
-from .models import Client, Message, Mailing
-
-@admin.register(Client)
-class ClientAdmin(admin.ModelAdmin):
-    list_display = ('email', 'full_name', 'owner')
-    search_fields = ('email', 'full_name')
+from .models import Mailing, SendingAttempt
+from my_messages.models import Message
 
 @admin.register(Message)
 class MessageAdmin(admin.ModelAdmin):
-    list_display = ('subject', 'owner')
+    list_display = ('subject',)  # убрал 'owner' — такого поля нет в Message
     search_fields = ('subject',)
 
 @admin.register(Mailing)
 class MailingAdmin(admin.ModelAdmin):
-    list_display = ('id', 'status', 'start_time', 'end_time', 'owner')
+    list_display = ('id', 'status', 'created_at', 'owner')  # заменил start_time/end_time на created_at
     list_filter = ('status',)
-#
+
+@admin.register(SendingAttempt)
+class SendingAttemptAdmin(admin.ModelAdmin):
+    list_display = ('mailing', 'recipient', 'timestamp', 'status')
+    list_filter = ('status', 'timestamp')
+    search_fields = ('recipient__email',)

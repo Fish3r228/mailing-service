@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+
+{% block content %}
+  <h1>Рассылка: {{ object.id }} — {{ object.name }}</h1>
+  <p>Статус: {{ object.status }}</p>
+  <p>Автор: {{ object.owner.username }}</p>
+  <p>Сообщение: {{ object.message.subject }}</p>
+  <p>Количество получателей: {{ object.recipients.count }}</p>
+
+  {% if object.status == 'created' and object.owner == user %}
+    <form method="post" action="{% url 'mailing:mailing_send' object.pk %}">
+      {% csrf_token %}
+      <button type="submit">Отправить рассылку</button>
+    </form>
+  {% endif %}
+
+  {% if request.user.is_authenticated and request.user.is_manager %}
+    {% if object.status != 'finished' %}
+      <form action="{% url 'mailing:mailing_finish' object.pk %}" method="post" style="margin-top: 1em;">
+        {% csrf_token %}
+        <button type="submit">Завершить рассылку</button>
+      </form>
+    {% else %}
+      <p>Рассылка уже завершена</p>
+    {% endif %}
+  {% endif %}
+{% endblock %}

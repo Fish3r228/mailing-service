@@ -22,6 +22,7 @@ INSTALLED_APPS = [
     'mailing.apps.MailingConfig',
     'clients.apps.ClientsConfig',
     'my_messages.apps.MyMessagesConfig',
+    'widget_tweaks',
 ]
 
 MIDDLEWARE = [
@@ -82,8 +83,14 @@ USE_I18N = True
 USE_TZ = True
 
 AUTH_USER_MODEL = 'users.User'
-#
 
 STATIC_URL = 'static/'
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
+
+LOGIN_REDIRECT_URL = '/users/profile/'
+LOGOUT_REDIRECT_URL = 'users:login'
+LOGIN_URL = 'users:login'
+
+EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'
+

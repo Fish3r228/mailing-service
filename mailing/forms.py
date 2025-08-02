@@ -1,23 +1,36 @@
+# mailing/forms.py
+
 from django import forms
-from .models import Client, Message, Mailing
+from clients.models import Customer
+from my_messages.models import Message
+from .models import Mailing
 
-class ClientForm(forms.ModelForm):
-    class Meta:
-        model = Client
-        fields = ['email', 'full_name', 'comment']
-
-class MessageForm(forms.ModelForm):
-    class Meta:
-        model = Message
-        fields = ['subject', 'body']
 
 class MailingForm(forms.ModelForm):
     class Meta:
         model = Mailing
-        fields = ['start_time', 'end_time', 'status', 'message', 'clients']
+        fields = ['name', 'message', 'recipients', 'status']
         widgets = {
-            'start_time': forms.DateTimeInput(attrs={'type': 'datetime-local'}),
-            'end_time': forms.DateTimeInput(attrs={'type': 'datetime-local'}),
-            'clients': forms.CheckboxSelectMultiple,
+            'recipients': forms.CheckboxSelectMultiple(),
+            'status': forms.Select(),
         }
-#
+
+
+class ClientForm(forms.ModelForm):
+    class Meta:
+        model = Customer
+        fields = ['email', 'name']
+        widgets = {
+            'email': forms.EmailInput(attrs={'placeholder': 'example@mail.com'}),
+            'name': forms.TextInput(attrs={'placeholder': 'ФИО'}),
+        }
+
+
+class MessageForm(forms.ModelForm):
+    class Meta:
+        model = Message
+        exclude = ['sender']  # поле будет устанавливаться в представлении
+        widgets = {
+            'subject': forms.TextInput(attrs={'placeholder': 'Тема письма'}),
+            'body': forms.Textarea(attrs={'placeholder': 'Текст письма'}),
+        }

@@ -1,20 +1,26 @@
-<!DOCTYPE html>
-<html lang="ru">
-<head>
-    <meta charset="UTF-8">
-    <title>Список клиентов</title>
-</head>
-<body>
-    <h1>Список клиентов</h1>
-    <ul>
-        {% if clients %}
-            {% for client in clients %}
-                <li>{{ client.name }}</li>
-            {% endfor %}
-        {% else %}
-            <li>Клиенты не найдены.</li>
-        {% endif %}
-    </ul>
-</body>
-</html>
-#
+{% extends "base.html" %}  {# базовый шаблон, должен содержать блок content #}
+
+{% block content %}
+  <div class="container mt-4">
+    <h1 class="mb-3">Мои клиенты</h1>
+
+    {% if clients %}
+      <ul class="list-group">
+        {% for client in clients %}
+          <li class="list-group-item">
+            <strong>{{ client.name }}</strong><br>
+            Email: <a href="mailto:{{ client.email }}">{{ client.email }}</a><br>
+            {% if client.phone %}
+              Телефон: {{ client.phone }}<br>
+            {% endif %}
+            {% if client.address %}
+              Адрес: {{ client.address }}
+            {% endif %}
+          </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p>Клиенты не найдены.</p>
+    {% endif %}
+  </div>
+{% endblock %}
