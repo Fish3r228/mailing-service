@@ -1,13 +1,13 @@
-from django.contrib.auth.decorators import login_required
+from django.contrib.auth.decorators import login_required, user_passes_test
 from django.views.decorators.http import require_POST
 from django.views.generic import ListView, CreateView, DetailView
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.urls import reverse_lazy
+from django.shortcuts import get_object_or_404, redirect
+
 from .models import Mailing, Message, SendingAttempt
 from clients.models import Customer
 from .forms import ClientForm, MessageForm, MailingForm
-from django.shortcuts import get_object_or_404, redirect
-from django.contrib.auth.decorators import user_passes_test
 
 # Клиенты
 class ClientListView(LoginRequiredMixin, ListView):
@@ -33,7 +33,7 @@ class MessageListView(LoginRequiredMixin, ListView):
     template_name = 'mailing/message_list.html'
 
     def get_queryset(self):
-        return Message.objects.filter(owner=self.request.user)
+        return Message.objects.filter(author=self.request.user)
 
 class MessageCreateView(LoginRequiredMixin, CreateView):
     model = Message
@@ -42,7 +42,7 @@ class MessageCreateView(LoginRequiredMixin, CreateView):
     success_url = reverse_lazy('mailing:message_list')
 
     def form_valid(self, form):
-        form.instance.owner = self.request.user
+        form.instance.author = self.request.user
         return super().form_valid(form)
 
 # Рассылки
@@ -59,27 +59,22 @@ class MailingCreateView(LoginRequiredMixin, CreateView):
     template_name = 'mailing/mailing_form.html'
     success_url = reverse_lazy('mailing:mailing_list')
 
-    def form_valid(self, form):
-        form.instance.owner = self.request.user
-        return super().form_valid(form)
-
 class MailingDetailView(LoginRequiredMixin, DetailView):
     model = Mailing
     template_name = 'mailing/mailing_detail.html'
 
-# Представление списка попыток отправки (AttemptListView)
+# Попытки отправки
 class AttemptListView(LoginRequiredMixin, ListView):
     model = SendingAttempt
     template_name = 'mailing/attempt_list.html'
 
     def get_queryset(self):
         user = self.request.user
-        if user.is_manager:
+        if getattr(user, 'is_manager', False):
             return SendingAttempt.objects.all()
-        else:
-            # Пользователь видит только свои попытки — связанные с рассылками, которые он создал
-            return SendingAttempt.objects.filter(mailing__owner=user)
+        return SendingAttempt.objects.filter(mailing__owner=user)
 
+# Запуск рассылки
 @login_required
 @require_POST
 def mailing_send(request, pk):
@@ -99,9 +94,9 @@ def mailing_send(request, pk):
 
     mailing.status = 'running'
     mailing.save()
-
     return redirect('mailing:mailing_detail', pk=pk)
 
+# Завершение рассылки (только для менеджера)
 @login_required
 @user_passes_test(lambda u: getattr(u, 'is_manager', False))
 @require_POST

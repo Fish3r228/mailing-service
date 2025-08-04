@@ -1,27 +1,29 @@
 {% extends "base.html" %}
 
 {% block content %}
-  <h1>Рассылка: {{ object.id }} — {{ object.name }}</h1>
-  <p>Статус: {{ object.status }}</p>
-  <p>Автор: {{ object.owner.username }}</p>
-  <p>Сообщение: {{ object.message.subject }}</p>
-  <p>Количество получателей: {{ object.recipients.count }}</p>
+<h2>Рассылка #{{ object.id }}</h2>
+<p>Сообщение: {{ object.message.subject }}</p>
+<p>Статус: {{ object.status }}</p>
 
-  {% if object.status == 'created' and object.owner == user %}
-    <form method="post" action="{% url 'mailing:mailing_send' object.pk %}">
-      {% csrf_token %}
-      <button type="submit">Отправить рассылку</button>
-    </form>
-  {% endif %}
+<h3>Получатели:</h3>
+<ul>
+  {% for user in object.recipients.all %}
+    <li>{{ user.email }}</li>
+  {% empty %}
+    <li>Нет получателей</li>
+  {% endfor %}
+</ul>
 
-  {% if request.user.is_authenticated and request.user.is_manager %}
-    {% if object.status != 'finished' %}
-      <form action="{% url 'mailing:mailing_finish' object.pk %}" method="post" style="margin-top: 1em;">
-        {% csrf_token %}
-        <button type="submit">Завершить рассылку</button>
-      </form>
-    {% else %}
-      <p>Рассылка уже завершена</p>
-    {% endif %}
-  {% endif %}
+{% if object.status == 'created' %}
+<form method="post" action="{% url 'mailing:mailing_send' object.pk %}">
+    {% csrf_token %}
+    <button type="submit">Отправить рассылку</button>
+</form>
+{% elif object.status == 'running' %}
+<p>Рассылка в процессе...</p>
+{% else %}
+<p>Рассылка завершена.</p>
+{% endif %}
+
+<a href="{% url 'mailing:mailing_list' %}">Назад к списку</a>
 {% endblock %}

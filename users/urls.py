@@ -2,19 +2,19 @@ from django.urls import path
 from django.contrib.auth import views as auth_views
 from .views import RegisterView, UserListView, block_user, blocked_page, profile_view, edit_profile_view
 
-
 app_name = 'users'
 
 urlpatterns = [
     path('login/', auth_views.LoginView.as_view(template_name='users/login.html'), name='login'),
-    path('logout/', auth_views.LogoutView.as_view(next_page='users:login'), name='logout'),
+    path('logout/', auth_views.LogoutView.as_view(), name='logout'),
     path('register/', RegisterView.as_view(), name='register'),
 
-    path('users/', UserListView.as_view(), name='user_list'),
-    path('users/<int:pk>/block/', block_user, name='block_user'),
+    # Изменил путь для списка пользователей с 'users/' на 'list/'
+    path('list/', UserListView.as_view(), name='user_list'),
+
+    path('block/<int:pk>/', block_user, name='block_user'),  # для удобства убрал 'users/' из URL
     path('profile/', profile_view, name='profile'),
     path('profile/edit/', edit_profile_view, name='edit_profile'),
-
 
     path('blocked/', blocked_page, name='blocked_page'),
 

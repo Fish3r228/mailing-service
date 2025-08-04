@@ -1,6 +1,6 @@
 from django.urls import reverse_lazy
 from django.views.generic import ListView, CreateView, DetailView, UpdateView, DeleteView
-from .models import Recipient, Customer
+from .models import Recipient, Customer, Client
 from django.contrib.auth.mixins import LoginRequiredMixin
 
 
@@ -47,3 +47,33 @@ class ClientListView(LoginRequiredMixin, ListView):
     def get_queryset(self):
         # показываем только клиентов текущего пользователя (владельца)
         return Customer.objects.filter(owner=self.request.user)
+
+
+class ClientDetailView(LoginRequiredMixin, DetailView):
+    model = Client
+    template_name = 'clients/client_detail.html'
+    context_object_name = 'client'
+
+
+class ClientCreateView(LoginRequiredMixin, CreateView):
+    model = Client
+    fields = ['name', 'email']
+    template_name = 'clients/client_form.html'
+    success_url = reverse_lazy('clients:client_list')
+
+    def form_valid(self, form):
+        form.instance.owner = self.request.user
+        return super().form_valid(form)
+
+
+class ClientUpdateView(LoginRequiredMixin, UpdateView):
+    model = Client
+    fields = ['name', 'email']
+    template_name = 'clients/client_form.html'
+    success_url = reverse_lazy('clients:client_list')
+
+
+class ClientDeleteView(LoginRequiredMixin, DeleteView):
+    model = Client
+    template_name = 'clients/client_confirm_delete.html'
+    success_url = reverse_lazy('clients:client_list')

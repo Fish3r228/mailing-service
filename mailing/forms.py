@@ -1,19 +1,20 @@
-# mailing/forms.py
-
 from django import forms
 from clients.models import Customer
 from my_messages.models import Message
 from .models import Mailing
+from users.models import User
 
 
 class MailingForm(forms.ModelForm):
+    owner = forms.ModelChoiceField(
+        queryset=User.objects.all(),
+        label='Владелец',
+        required=True
+    )
+
     class Meta:
         model = Mailing
-        fields = ['name', 'message', 'recipients', 'status']
-        widgets = {
-            'recipients': forms.CheckboxSelectMultiple(),
-            'status': forms.Select(),
-        }
+        fields = ['owner', 'name', 'message', 'recipients']
 
 
 class ClientForm(forms.ModelForm):

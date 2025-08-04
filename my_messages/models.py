@@ -14,6 +14,7 @@ class Message(models.Model):
     def __str__(self):
         return self.subject
 
+
 class Mailing(models.Model):
     STATUS_CHOICES = [
         ('created', 'Created'),
@@ -23,18 +24,25 @@ class Mailing(models.Model):
     message = models.ForeignKey(
         Message,
         on_delete=models.CASCADE,
-        related_name='mailings_my_messages'  # уникальное имя related_name
+        related_name='mailings_my_messages'
     )
     owner = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         on_delete=models.CASCADE,
-        related_name='mailings_my_messages'
+        related_name='mailings_my_messages_owner'
+    )
+    recipients = models.ManyToManyField(
+        settings.AUTH_USER_MODEL,
+        related_name='mailings_as_recipient',
+        blank=True,
+        verbose_name='Получатели рассылки'
     )
     status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='created')
     created_at = models.DateTimeField(auto_now_add=True)
 
     def __str__(self):
         return f"Mailing {self.id} ({self.status})"
+
 
 class SendingAttempt(models.Model):
     mailing = models.ForeignKey(
