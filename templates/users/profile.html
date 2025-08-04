@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Профиль пользователя{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+  <h1>Профиль пользователя</h1>
+  
+  <div class="card" style="max-width: 600px;">
+    <div class="card-body">
+      <h5 class="card-title">{{ user.get_full_name|default:user.username }}</h5>
+      <h6 class="card-subtitle mb-2 text-muted">{{ user.email }}</h6>
+
+      <p class="card-text">
+        <strong>Имя пользователя:</strong> {{ user.username }}<br>
+        <strong>Дата регистрации:</strong> {{ user.date_joined|date:"d.m.Y H:i" }}<br>
+        <strong>Последний вход:</strong> {{ user.last_login|date:"d.m.Y H:i" }}<br>
+      </p>
+
+      <a href="{% url 'users:edit_profile' %}" class="btn btn-primary">Редактировать профиль</a>
+    </div>
+  </div>
+</div>
+{% endblock %}

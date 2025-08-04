@@ -4,14 +4,16 @@
 
 {% block content %}
 <h1>Список сообщений</h1>
-<a href="{% url 'messages:create' %}" class="btn btn-primary mb-3">Новое сообщение</a>
+<a href="{% url 'message-create' %}" class="btn btn-primary mb-3">Новое сообщение</a>
 
-{% if messages %}
+{% if object_list %}
     <ul class="list-group">
-        {% for message in messages %}
+        {% for message in object_list %}
             <li class="list-group-item">
-                <strong>{{ message.sender }}</strong> ({{ message.email }}) — <em>{{ message.created_at }}</em>
-                <p>{{ message.content }}</p>
+                <strong>{{ message.subject }}</strong> — <em>{{ message.created_at|date:"d.m.Y H:i" }}</em><br>
+                <small>Автор: {{ message.author }}</small>
+                <p>{{ message.body|truncatewords:25 }}</p>
+                <a href="{% url 'message-detail' message.pk %}">Подробнее</a>
             </li>
         {% endfor %}
     </ul>
@@ -19,4 +21,3 @@
     <p>Сообщений пока нет.</p>
 {% endif %}
 {% endblock %}
-#

@@ -1,23 +1,37 @@
 from django import forms
-from .models import Client, Message, Mailing
+from clients.models import Customer
+from my_messages.models import Message
+from .models import Mailing
+from users.models import User
+
+
+class MailingForm(forms.ModelForm):
+    owner = forms.ModelChoiceField(
+        queryset=User.objects.all(),
+        label='Владелец',
+        required=True
+    )
+
+    class Meta:
+        model = Mailing
+        fields = ['owner', 'name', 'message', 'recipients']
+
 
 class ClientForm(forms.ModelForm):
     class Meta:
-        model = Client
-        fields = ['email', 'full_name', 'comment']
+        model = Customer
+        fields = ['email', 'name']
+        widgets = {
+            'email': forms.EmailInput(attrs={'placeholder': 'example@mail.com'}),
+            'name': forms.TextInput(attrs={'placeholder': 'ФИО'}),
+        }
+
 
 class MessageForm(forms.ModelForm):
     class Meta:
         model = Message
-        fields = ['subject', 'body']
-
-class MailingForm(forms.ModelForm):
-    class Meta:
-        model = Mailing
-        fields = ['start_time', 'end_time', 'status', 'message', 'clients']
+        exclude = ['sender']  # поле будет устанавливаться в представлении
         widgets = {
-            'start_time': forms.DateTimeInput(attrs={'type': 'datetime-local'}),
-            'end_time': forms.DateTimeInput(attrs={'type': 'datetime-local'}),
-            'clients': forms.CheckboxSelectMultiple,
+            'subject': forms.TextInput(attrs={'placeholder': 'Тема письма'}),
+            'body': forms.Textarea(attrs={'placeholder': 'Текст письма'}),
         }
-#
